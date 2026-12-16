@@ -102,6 +102,11 @@
           row.appendChild(el("div","meta","مشاهدات: "+(p.impressions||0)+" | نقرات: "+(p.clicks||0)));
           var snip='<div id="syria-ad-slot" data-pub="'+p.id+'"></div>\n<script src="https:'+'//'+wkHost+'/ad.js"><\/script>';
           row.appendChild(el("code","",snip));
+          var delPub=el("button","b-red","حذف الناشر");
+          delPub.onclick=function(){
+            rpc("admin_delete_publisher",{secret:secret,target_id:p.id}).then(loadData);
+          };
+          row.appendChild(delPub);
           pubsBox.appendChild(row);
         });
         if(!pubsBox.children.length) pubsBox.appendChild(el("div","meta","لا يوجد ناشرون بعد."));

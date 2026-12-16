@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة شبكة الإعلانات</title>
+  <style>
+    body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f4f6;color:#111827}
+    header{background:#1e3a8a;color:#fff;padding:18px 14px;text-align:center}
+    header a{color:#dbeafe;font-size:13px;text-decoration:none}
+    main{max-width:720px;margin:16px auto;padding:0 12px}
+    .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+    button{padding:9px 14px;border:0;border-radius:8px;color:#fff;font-size:13px;font-weight:bold;cursor:pointer;margin:4px 0 0 6px}
+    .b-blue{background:#2563eb}.b-green{background:#16a34a}.b-amber{background:#d97706}.b-red{background:#dc2626}
+    .item{border-top:1px solid #e5e7eb;padding:12px 0}.item:first-child{border-top:0}
+    .meta{font-size:12px;color:#4b5563;margin:4px 0}
+    .msg{font-size:13px;color:#b91c1c;margin-top:8px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="margin:0 0 6px;font-size:20px;">لوحة الإدارة</h1>
+    <a href="index.html">العودة للرئيسية</a>
+  </header>
+  <main>
+    <section class="card" id="login-box">
+      <input id="pw" type="password" placeholder="أدخل كلمة سر الإدارة">
+      <button class="b-blue" id="login-btn" style="width:100%;margin-top:10px;">دخول</button>
+      <div id="err" class="msg"></div>
+    </section>
+    <section id="panel" style="display:none;">
+      <div class="card">
+        <button class="b-blue" id="refresh-btn">تحديث البيانات</button>
+        <button class="b-red" id="logout-btn">خروج</button>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:17px;">الحملات الإعلانية</h2>
+        <div id="ads-list"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 8px;font-size:17px;">الناشرون المسجلون</h2>
+        <div id="pubs-list"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    var h=["alsmiiyvuehualylqhiv","supabase","co"].join(".");
+    var base="https:"+"//"+h+"/rest/v1/rpc/";
+    var key="sb_publishable_2uIX2OnS8un90DlhFoPVTQ_7qgKYpI8";
+    var secret="";
+    function rpc(fn,body){
+      return fetch(base+fn,{
+        method:"POST",
+        headers:{apikey:key,"Content-Type":"application/json"},
+        body:JSON.stringify(body)
+      }).then(function(r){
+        if(!r.ok) throw new Error("fail");
+        var ct=r.headers.get("content-type")||"";
+        return ct.indexOf("json")>-1?r.json():null;
+      });
+    }
+    function el(tag,cls,txt){
+      var e=document.createElement(tag);
+      if(cls) e.className=cls;
+      if(txt!==undefined) e.textContent=txt;
+      return e;
+    }
+    function loadData(){
+      var err=document.getElementById("err");
+      err.textContent="";
+      rpc("admin_get_data",{secret:secret}).then(function(d){
+        document.getElementById("login-box").style.display="none";
+        document.getElementById("panel").style.display="block";
+        var adsBox=document.getElementById("ads-list");
+        adsBox.innerHTML="";
+        (d.ads||[]).forEach(function(ad){
+          var row=el("div","item");
+          row.appendChild(el("strong","",ad.title||"بدون عنوان"));
+          row.appendChild(el("div","meta",(ad.is_active?"مفعّل":"موقوف")+" | مشاهدات: "+ad.impressions+" | نقرات: "+ad.clicks));
+          var tBtn=el("button",ad.is_active?"b-amber":"b-green",ad.is_active?"إيقاف":"تفعيل");
+          tBtn.onclick=function(){
+            rpc("admin_toggle_ad",{secret:secret,target_id:ad.id,new_state:!ad.is_active}).then(loadData);
+          };
+          var dBtn=el("button","b-red","حذف");
+          dBtn.onclick=function(){
+            rpc("admin_delete_ad",{secret:secret,target_id:ad.id}).then(loadData);
+          };
+          row.appendChild(tBtn);
+          row.appendChild(dBtn);
+          adsBox.appendChild(row);
+        });
+        if(!adsBox.children.length) adsBox.appendChild(el("div","meta","لا توجد حملات بعد."));
+        var pubsBox=document.getElementById("pubs-list");
+        pubsBox.innerHTML="";
+        (d.publishers||[]).forEach(function(p){
+          var row=el("div","item");
+          row.appendChild(el("strong","",p.name||"بدون اسم"));
+          row.appendChild(el("div","meta",(p.site_or_channel||"")+(p.payout_info?" | الدفع: "+p.payout_info:"")));
+          pubsBox.appendChild(row);
+        });
+        if(!pubsBox.children.length) pubsBox.appendChild(el("div","meta","لا يوجد ناشرون بعد."));
+      }).catch(function(){
+        err.textContent="كلمة السر غير صحيحة أو تعذّر الاتصال بقاعدة البيانات.";
+      });
+    }
+    document.getElementById("login-btn").onclick=function(){
+      secret=document.getElementById("pw").value;
+      if(secret) loadData();
+    };
+    document.getElementById("refresh-btn").onclick=loadData;
+    document.getElementById("logout-btn").onclick=function(){
+      secret="";
+      document.getElementById("pw").value="";
+      document.getElementById("panel").style.display="none";
+      document.getElementById("login-box").style.display="block";
+    };
+  </script>
+</body>
+</html>

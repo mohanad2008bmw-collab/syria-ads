@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>إحصائيات الحملة والناشر - شبكة الإعلانات المحلية</title>
+  <style>
+    body{font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#0f172a}
+    .card{max-width:680px;margin:16px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+    input,button{font-family:inherit;font-size:14px;padding:10px;border-radius:8px;border:1px solid #cbd5e1}
+    input{width:100%;box-sizing:border-box;margin:8px 0}
+    button{background:#1e3a8a;color:#fff;border:0;cursor:pointer;font-weight:bold}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+    .box{background:#eff6ff;border-radius:8px;padding:12px;text-align:center}
+    pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto;direction:ltr;text-align:left}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <a href="index.html">العودة إلى الرئيسية</a>
+    <h2>متابعة الإحصائيات</h2>
+    <input id="tok" placeholder="أدخل رمز المتابعة (UUID)">
+    <button id="load">عرض الإحصائيات</button>
+    <div id="out" style="margin-top:14px"></div>
+  </div>
+<script>
+const SB = "https://" + ["alsmiiyvuehualylqhiv", "supabase", "co"].join(".");
+const SITE = "https://" + ["syria-ads-wep", "alhkralhkr116", "workers", "dev"].join(".");
+const KEY = "sb_publishable_2uIX2OnS8un90DlhFoPVTQ_7qgKYpI8";
+const qs = new URLSearchParams(location.search);
+const tokInput = document.getElementById("tok");
+const out = document.getElementById("out");
+
+async function loadStats() {
+  const token = tokInput.value.trim();
+  if (!/^[0-9a-f-]{36}$/i.test(token)) {
+    out.textContent = "يرجى إدخال رمز متابعة صحيح.";
+    return;
+  }
+  out.textContent = "جاري التحميل...";
+  const res = await fetch(SB + "/rest/v1/rpc/get_entity_stats", {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ token })
+  });
+  const data = await res.json();
+  if (!data) {
+    out.textContent = "لم يتم العثور على سجل لهذا الرمز.";
+    return;
+  }
+  const imp = Number(data.impressions || 0);
+  const clk = Number(data.clicks || 0);
+  const ctr = imp > 0 ? ((clk / imp) * 100).toFixed(2) + "%" : "0%";
+  const code = data.id
+    ? `<div id="syria-ad-slot" data-pub="${data.id}"></div>\n<script src="${SITE}/ad.js"><\/script>`
+    : "";
+  out.innerHTML = `
+    <h3>${data.kind === "ad" ? "حملة: " + (data.title || "") : "ناشر: " + (data.name || "")}</h3>
+    <div class="grid">
+      <div class="box"><div>المشاهدات</div><strong>${imp}</strong></div>
+      <div class="box"><div>النقرات</div><strong>${clk}</strong></div>
+      <div class="box"><div>نسبة النقر CTR</div><strong>${ctr}</strong></div>
+    </div>
+    ${data.kind === "ad" ? `<p>الحالة: <strong>${data.is_active ? "مفعّلة" : "متوقفة / بانتظار المراجعة"}</strong> | الحد الأقصى للمشاهدات: <strong>${data.max_impressions || "غير محدود"}</strong> | الانتهاء: <strong>${data.ends_at ? new Date(data.ends_at).toLocaleString("ar") : "مفتوح"}</strong></p>` : ""}
+    ${code ? `<h4>كود التضمين لموقعك:</h4><pre>${code.replace(/</g, "&lt;")}</pre>` : ""}
+  `;
+}
+
+document.getElementById("load").onclick = loadStats;
+if (qs.get("token")) {
+  tokInput.value = qs.get("token");
+  loadStats();
+}
+</script>
+</body>
+</html>

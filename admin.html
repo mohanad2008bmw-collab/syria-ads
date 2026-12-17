@@ -1,130 +1,179 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>إدارة شبكة الإعلانات</title>
   <style>
-    body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f4f6;color:#111827}
-    header{background:#1e3a8a;color:#fff;padding:18px 14px;text-align:center}
-    header a{color:#dbeafe;font-size:13px;text-decoration:none}
-    main{max-width:720px;margin:16px auto;padding:0 12px}
-    .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-    input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
-    button{padding:9px 14px;border:0;border-radius:8px;color:#fff;font-size:13px;font-weight:bold;cursor:pointer;margin:4px 0 0 6px}
-    .b-blue{background:#2563eb}.b-green{background:#16a34a}.b-amber{background:#d97706}.b-red{background:#dc2626}
-    .item{border-top:1px solid #e5e7eb;padding:12px 0}.item:first-child{border-top:0}
-    .meta{font-size:12px;color:#4b5563;margin:4px 0}
-    .msg{font-size:13px;color:#b91c1c;margin-top:8px}
-    code{display:block;background:#111827;color:#e5e7eb;padding:8px;border-radius:8px;direction:ltr;text-align:left;font-size:11px;overflow-x:auto;margin-top:6px}
+    body{font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#0f172a}
+    .card{max-width:960px;margin:12px auto;background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+    input,button{font-family:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1}
+    button{background:#1e3a8a;color:#fff;border:0;cursor:pointer;font-weight:bold}
+    button.sec{background:#475569}
+    button.del{background:#b91c1c}
+    button.ok{background:#0f766e}
+    .item{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:8px 0}
+    pre{background:#0f172a;color:#e2e8f0;padding:8px;border-radius:8px;overflow:auto;direction:ltr;text-align:left;font-size:11px}
+    .hide{display:none}
   </style>
 </head>
 <body>
-  <header>
-    <h1 style="margin:0 0 6px;font-size:20px;">لوحة الإدارة</h1>
+  <div class="card">
     <a href="index.html">العودة للرئيسية</a>
-  </header>
-  <main>
-    <section class="card" id="login-box">
-      <input id="pw" type="password" placeholder="أدخل كلمة سر الإدارة">
-      <button class="b-blue" id="login-btn" style="width:100%;margin-top:10px;">دخول</button>
-      <div id="err" class="msg"></div>
-    </section>
-    <section id="panel" style="display:none;">
-      <div class="card">
-        <button class="b-blue" id="refresh-btn">تحديث البيانات</button>
-        <button class="b-red" id="logout-btn">خروج</button>
+    <h1>لوحة الإدارة</h1>
+    <div class="row">
+      <input id="secret" type="password" placeholder="كلمة سر الإدارة">
+      <button id="loginBtn">دخول</button>
+      <button id="refreshBtn" class="sec hide">تحديث البيانات</button>
+      <button id="logoutBtn" class="del hide">خروج</button>
+    </div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="card">
+      <h2>الحملات الإعلانية</h2>
+      <div class="row">
+        <input id="searchAds" placeholder="ابحث بالعنوان أو الرابط...">
+        <button class="sec" data-filter="all">الكل</button>
+        <button class="sec" data-filter="pending">بانتظار المراجعة</button>
+        <button class="sec" data-filter="active">مفعّلة</button>
       </div>
-      <div class="card">
-        <h2 style="margin:0 0 8px;font-size:17px;">الحملات الإعلانية</h2>
-        <div id="ads-list"></div>
+      <div id="adsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>الناشرون المسجلون</h2>
+      <div class="row">
+        <label>سعر 1000 مشاهدة (CPM): <input id="cpmRate" type="number" step="0.01" value="0.50" style="width:90px"></label>
+        <label>سعر النقرة (CPC): <input id="cpcRate" type="number" step="0.01" value="0.02" style="width:90px"></label>
       </div>
-      <div class="card">
-        <h2 style="margin:0 0 8px;font-size:17px;">الناشرون المسجلون</h2>
-        <div id="pubs-list"></div>
-      </div>
-    </section>
-  </main>
-  <script>
-    var h=["alsmiiyvuehualylqhiv","supabase","co"].join(".");
-    var base="https:"+"//"+h+"/rest/v1/rpc/";
-    var wkHost=["syria-ads-wep","alhkralhkr116","workers","dev"].join(".");
-    var key="sb_publishable_2uIX2OnS8un90DlhFoPVTQ_7qgKYpI8";
-    var secret="";
-    function rpc(fn,body){
-      return fetch(base+fn,{
-        method:"POST",
-        headers:{apikey:key,"Content-Type":"application/json"},
-        body:JSON.stringify(body)
-      }).then(function(r){
-        if(!r.ok) throw new Error("fail");
-        var ct=r.headers.get("content-type")||"";
-        return ct.indexOf("json")>-1?r.json():null;
-      });
-    }
-    function el(tag,cls,txt){
-      var e=document.createElement(tag);
-      if(cls) e.className=cls;
-      if(txt!==undefined) e.textContent=txt;
-      return e;
-    }
-    function loadData(){
-      var err=document.getElementById("err");
-      err.textContent="";
-      rpc("admin_get_data",{secret:secret}).then(function(d){
-        document.getElementById("login-box").style.display="none";
-        document.getElementById("panel").style.display="block";
-        var adsBox=document.getElementById("ads-list");
-        adsBox.innerHTML="";
-        (d.ads||[]).forEach(function(ad){
-          var row=el("div","item");
-          row.appendChild(el("strong","",ad.title||"بدون عنوان"));
-          row.appendChild(el("div","meta",(ad.is_active?"مفعّل":"موقوف")+" | مشاهدات: "+ad.impressions+" | نقرات: "+ad.clicks));
-          var tBtn=el("button",ad.is_active?"b-amber":"b-green",ad.is_active?"إيقاف":"تفعيل");
-          tBtn.onclick=function(){
-            rpc("admin_toggle_ad",{secret:secret,target_id:ad.id,new_state:!ad.is_active}).then(loadData);
-          };
-          var dBtn=el("button","b-red","حذف");
-          dBtn.onclick=function(){
-            rpc("admin_delete_ad",{secret:secret,target_id:ad.id}).then(loadData);
-          };
-          row.appendChild(tBtn);
-          row.appendChild(dBtn);
-          adsBox.appendChild(row);
-        });
-        if(!adsBox.children.length) adsBox.appendChild(el("div","meta","لا توجد حملات بعد."));
-        var pubsBox=document.getElementById("pubs-list");
-        pubsBox.innerHTML="";
-        (d.publishers||[]).forEach(function(p){
-          var row=el("div","item");
-          row.appendChild(el("strong","",p.name||"بدون اسم"));
-          row.appendChild(el("div","meta",(p.site_or_channel||"")+(p.payout_info?" | الدفع: "+p.payout_info:"")));
-          row.appendChild(el("div","meta","مشاهدات: "+(p.impressions||0)+" | نقرات: "+(p.clicks||0)));
-          var snip='<div id="syria-ad-slot" data-pub="'+p.id+'"></div>\n<script src="https:'+'//'+wkHost+'/ad.js"><\/script>';
-          row.appendChild(el("code","",snip));
-          var delPub=el("button","b-red","حذف الناشر");
-          delPub.onclick=function(){
-            rpc("admin_delete_publisher",{secret:secret,target_id:p.id}).then(loadData);
-          };
-          row.appendChild(delPub);
-          pubsBox.appendChild(row);
-        });
-        if(!pubsBox.children.length) pubsBox.appendChild(el("div","meta","لا يوجد ناشرون بعد."));
-      }).catch(function(){
-        err.textContent="كلمة السر غير صحيحة أو تعذّر الاتصال بقاعدة البيانات.";
-      });
-    }
-    document.getElementById("login-btn").onclick=function(){
-      secret=document.getElementById("pw").value;
-      if(secret) loadData();
+      <div id="pubsList"></div>
+    </div>
+  </div>
+
+<script>
+const SB = "https://" + ["alsmiiyvuehualylqhiv", "supabase", "co"].join(".");
+const SITE = "https://" + ["syria-ads-wep", "alhkralhkr116", "workers", "dev"].join(".");
+const KEY = "sb_publishable_2uIX2OnS8un90DlhFoPVTQ_7qgKYpI8";
+let state = { ads: [], publishers: [], filter: "all" };
+
+async function rpc(fn, body) {
+  const res = await fetch(`${SB}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error("فشل الطلب");
+  return res.json();
+}
+
+function getSecret() {
+  return sessionStorage.getItem("syria_admin_secret") || document.getElementById("secret").value;
+}
+
+function renderAds() {
+  const q = document.getElementById("searchAds").value.trim().toLowerCase();
+  const box = document.getElementById("adsList");
+  const filtered = state.ads.filter(a => {
+    if (state.filter === "active" && !a.is_active) return false;
+    if (state.filter === "pending" && a.is_active) return false;
+    if (q && !`${a.title || ""} ${a.target_url || ""}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  box.innerHTML = filtered.length ? "" : "لا توجد حملات مطابقة.";
+  filtered.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "item";
+    const statsLink = a.stats_token ? `<a href="${SITE}/stats.html?token=${a.stats_token}" target="_blank">صفحة الإحصائيات</a>` : "";
+    div.innerHTML = `<strong>${a.title || ""}</strong> (${a.is_active ? "مفعّلة" : "متوقفة"})<br>المشاهدات: ${a.impressions || 0} / ${a.max_impressions || "∞"} | النقرات: ${a.clicks || 0} | الانتهاء: ${a.ends_at ? new Date(a.ends_at).toLocaleString("ar") : "مفتوح"}<div class="row"><button class="ok" data-toggle="${a.id}">${a.is_active ? "إيقاف" : "تفعيل"}</button><button class="sec" data-edit="${a.id}">تعديل</button><button class="del" data-del-ad="${a.id}">حذف</button>${statsLink}</div>`;
+    div.querySelector("[data-toggle]").onclick = async () => {
+      await rpc("admin_toggle_ad", { secret: getSecret(), target_id: a.id, new_state: !a.is_active });
+      await loadData();
     };
-    document.getElementById("refresh-btn").onclick=loadData;
-    document.getElementById("logout-btn").onclick=function(){
-      secret="";
-      document.getElementById("pw").value="";
-      document.getElementById("panel").style.display="none";
-      document.getElementById("login-box").style.display="block";
+    div.querySelector("[data-del-ad]").onclick = async () => {
+      if (!confirm("حذف الحملة نهائياً؟")) return;
+      await rpc("admin_delete_ad", { secret: getSecret(), target_id: a.id });
+      await loadData();
     };
-  </script>
+    div.querySelector("[data-edit]").onclick = async () => {
+      const newTitle = prompt("عنوان الإعلان:", a.title || "");
+      if (newTitle === null) return;
+      const newImage = prompt("رابط الصورة (اتركه فارغاً لحذفه):", a.image_url || "");
+      if (newImage === null) return;
+      const newTarget = prompt("رابط الوجهة:", a.target_url || "");
+      if (newTarget === null) return;
+      const newMax = prompt("الحد الأقصى للمشاهدات (فارغ = مفتوح):", a.max_impressions || "");
+      if (newMax === null) return;
+      const newEnd = prompt("تاريخ الانتهاء ISO (مثال 2026-12-31T23:59:00Z أو فارغ):", a.ends_at || "");
+      if (newEnd === null) return;
+      await rpc("admin_update_ad", {
+        secret: getSecret(),
+        target_id: a.id,
+        new_title: newTitle,
+        new_image_url: newImage,
+        new_target_url: newTarget,
+        new_max_impressions: newMax.trim() ? Number(newMax) : null,
+        new_ends_at: newEnd.trim() ? newEnd.trim() : null
+      });
+      await loadData();
+    };
+    box.appendChild(div);
+  });
+}
+
+function renderPubs() {
+  const cpm = Number(document.getElementById("cpmRate").value || 0);
+  const cpc = Number(document.getElementById("cpcRate").value || 0);
+  const box = document.getElementById("pubsList");
+  box.innerHTML = state.publishers.length ? "" : "لا يوجد ناشرون مسجلون.";
+  state.publishers.forEach(p => {
+    const imp = Number(p.impressions || 0);
+    const clk = Number(p.clicks || 0);
+    const due = ((imp / 1000) * cpm + clk * cpc).toFixed(2);
+    const code = `<div id="syria-ad-slot" data-pub="${p.id}"></div>\n<script src="${SITE}/ad.js"><\/script>`;
+    const statsLink = p.stats_token ? `<a href="${SITE}/stats.html?token=${p.stats_token}" target="_blank">إحصائيات الناشر</a>` : "";
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `<strong>${p.name || ""}</strong> - ${p.site_or_channel || ""} | الدفع: ${p.payout_info || ""}<br>المشاهدات: ${imp} | النقرات: ${clk} | المستحق التقديري: <strong>${due}</strong><pre>${code.replace(/</g, "&lt;")}</pre><div class="row"><button class="del" data-del-pub="${p.id}">حذف الناشر</button>${statsLink}</div>`;
+    div.querySelector("[data-del-pub]").onclick = async () => {
+      if (!confirm("حذف الناشر؟")) return;
+      await rpc("admin_delete_publisher", { secret: getSecret(), target_id: p.id });
+      await loadData();
+    };
+    box.appendChild(div);
+  });
+}
+
+async function loadData() {
+  const data = await rpc("admin_get_data", { secret: getSecret() });
+  state.ads = data.ads || [];
+  state.publishers = data.publishers || [];
+  renderAds();
+  renderPubs();
+}
+
+document.getElementById("loginBtn").onclick = async () => {
+  const s = document.getElementById("secret").value;
+  const ok = await rpc("check_admin", { secret: s });
+  if (!ok) return alert("كلمة السر غير صحيحة");
+  sessionStorage.setItem("syria_admin_secret", s);
+  document.getElementById("panel").classList.remove("hide");
+  document.getElementById("refreshBtn").classList.remove("hide");
+  document.getElementById("logoutBtn").classList.remove("hide");
+  await loadData();
+};
+document.getElementById("refreshBtn").onclick = loadData;
+document.getElementById("logoutBtn").onclick = () => {
+  sessionStorage.removeItem("syria_admin_secret");
+  location.reload();
+};
+document.getElementById("searchAds").oninput = renderAds;
+document.getElementById("cpmRate").oninput = renderPubs;
+document.getElementById("cpcRate").oninput = renderPubs;
+document.querySelectorAll("[data-filter]").forEach(btn => {
+  btn.onclick = () => { state.filter = btn.getAttribute("data-filter"); renderAds(); };
+});
+</script>
 </body>
 </html>

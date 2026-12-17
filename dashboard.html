@@ -1,117 +1,153 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>لوحة المعلنين والناشرين - شبكة الإعلانات المحلية</title>
   <style>
-    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #f3f4f6; color: #111827; }
-    header { background: #1e3a8a; color: #fff; padding: 20px 16px; text-align: center; }
-    header a { color: #dbeafe; font-size: 14px; text-decoration: none; display: inline-block; margin-top: 6px; }
-    main { max-width: 640px; margin: 16px auto; padding: 0 12px; }
-    .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    h2 { margin: 0 0 12px; font-size: 18px; color: #1e3a8a; }
-    label { display: block; font-size: 13px; margin: 10px 0 4px; color: #374151; }
-    input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
-    button { width: 100%; margin-top: 12px; padding: 11px; border: 0; border-radius: 8px; font-size: 15px; font-weight: bold; color: #fff; cursor: pointer; }
-    .btn-blue { background: #2563eb; }
-    .btn-green { background: #16a34a; }
-    .msg { margin-top: 10px; font-size: 13px; text-align: center; }
-    code { display: block; background: #111827; color: #e5e7eb; padding: 10px; border-radius: 8px; direction: ltr; text-align: left; font-size: 12px; overflow-x: auto; margin-top: 8px; }
+    body{font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;margin:0;padding:16px;color:#0f172a}
+    .card{max-width:720px;margin:14px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+    label{display:block;margin-top:10px;font-size:13px;font-weight:bold}
+    input,button{font-family:inherit;font-size:14px;padding:10px;border-radius:8px;border:1px solid #cbd5e1;width:100%;box-sizing:border-box;margin-top:4px}
+    button{background:#1e3a8a;color:#fff;border:0;cursor:pointer;font-weight:bold;margin-top:12px}
+    .copy{background:#0f766e;margin-top:6px}
+    pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto;direction:ltr;text-align:left;font-size:12px}
+    .note{background:#ecfeff;border:1px solid #a5f3fc;padding:10px;border-radius:8px;margin-top:10px;font-size:13px}
   </style>
 </head>
 <body>
-  <header>
-    <h1 style="margin:0;font-size:20px;">لوحة المعلنين والناشرين</h1>
-    <a href="index.html">العودة إلى الصفحة الرئيسية</a>
-  </header>
-  <main>
-    <section class="card" id="advertiser">
-      <h2>طلب حملة إعلانية جديدة</h2>
-      <form id="ad-form">
-        <label>عنوان الإعلان</label>
-        <input id="ad-title" required placeholder="مثال: خصم 20% على متجرنا">
-        <label>رابط صورة الإعلان</label>
-        <input id="ad-image" required placeholder="https://example.com">
-        <label>رابط الوجهة عند النقر</label>
-        <input id="ad-target" required placeholder="https://example.com">
-        <button type="submit" class="btn-blue">إرسال طلب الحملة للمراجعة</button>
-        <div id="ad-msg" class="msg"></div>
-      </form>
-    </section>
+  <div class="card">
+    <a href="index.html">العودة إلى الصفحة الرئيسية</a> | <a href="stats.html">متابعة الإحصائيات</a>
+    <h1>لوحة المعلنين والناشرين</h1>
+  </div>
 
-    <section class="card" id="publisher">
-      <h2>انضمام ناشر أو صاحب قناة</h2>
-      <form id="pub-form">
-        <label>الاسم</label>
-        <input id="pub-name" required placeholder="اسمك أو اسم قناتك">
-        <label>رابط القناة أو الموقع</label>
-        <input id="pub-site" required placeholder="تيليجرام، فيسبوك، يوتيوب أو موقع">
-        <label>طريقة استلام الأرباح</label>
-        <input id="pub-payout" placeholder="مثال: حوالة محلية أو محفظة">
-        <button type="submit" class="btn-green">تسجيل كناشر</button>
-        <div id="pub-msg" class="msg"></div>
-      </form>
-      <label style="margin-top:14px;">كود عرض الإعلانات لموقعك:</label>
-      <code id="embed-code"></code>
-    </section>
-  </main>
+  <div class="card">
+    <h2>طلب حملة إعلانية جديدة</h2>
+    <form id="adForm">
+      <label>عنوان الإعلان</label>
+      <input id="adTitle" required>
+      <label>رفع صورة الإعلان مباشرة (اختياري - حتى 2MB)</label>
+      <input id="adFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+      <label>أو رابط صورة الإعلان الخارجي</label>
+      <input id="adImage" type="url" placeholder="https://...">
+      <label>رابط الوجهة عند النقر</label>
+      <input id="adTarget" type="url" required placeholder="https://...">
+      <label>الحد الأقصى للمشاهدات (اختياري)</label>
+      <input id="adMaxImp" type="number" min="1" placeholder="مثال: 10000">
+      <label>تاريخ ووقت انتهاء الحملة (اختياري)</label>
+      <input id="adEndsAt" type="datetime-local">
+      <button type="submit">إرسال طلب الحملة للمراجعة</button>
+    </form>
+    <div id="adResult"></div>
+  </div>
 
-  <script>
-    var host = ["alsmiiyvuehualylqhiv", "supabase", "co"].join(".");
-    var baseUrl = "https:" + "//" + host;
-    var apiKey = "sb_publishable_2uIX2OnS8un90DlhFoPVTQ_7qgKYpI8";
-    var wkHost = ["syria-ads-wep", "alhkralhkr116", "workers", "dev"].join(".");
+  <div class="card">
+    <h2>انضمام ناشر أو صاحب قناة</h2>
+    <form id="pubForm">
+      <label>الاسم</label>
+      <input id="pubName" required>
+      <label>رابط القناة أو الموقع</label>
+      <input id="pubSite" required>
+      <label>طريقة استلام الأرباح</label>
+      <input id="pubPayout" required placeholder="شام كاش / سيريتل كاش / حوالة محلية">
+      <button type="submit">تسجيل كناشر</button>
+    </form>
+    <h3>كود عرض الإعلانات لموقعك:</h3>
+    <div id="pubResult">سجّل كناشر أعلاه ليظهر لك كود التضمين الخاص بمعرّفك تلقائياً.</div>
+  </div>
 
-    document.getElementById("embed-code").textContent =
-      '<div id="syria-ad-slot"></div>\n<script src="https:' + '//' + wkHost + '/ad.js"><\/script>';
+<script>
+const SB = "https://" + ["alsmiiyvuehualylqhiv", "supabase", "co"].join(".");
+const SITE = "https://" + ["syria-ads-wep", "alhkralhkr116", "workers", "dev"].join(".");
+const KEY = "sb_publishable_2uIX2OnS8un90DlhFoPVTQ_7qgKYpI8";
 
-    document.getElementById("ad-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var msg = document.getElementById("ad-msg");
-      msg.textContent = "جاري الإرسال...";
-      fetch(baseUrl + "/rest/v1/ads", {
-        method: "POST",
-        headers: { apikey: apiKey, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({
-          title: document.getElementById("ad-title").value.trim(),
-          image_url: document.getElementById("ad-image").value.trim(),
-          target_url: document.getElementById("ad-target").value.trim(),
-          is_active: false
-        })
-      }).then(function (r) {
-        if (!r.ok) throw new Error();
-        msg.style.color = "#15803d";
-        msg.textContent = "تم استلام طلب الحملة بنجاح وسيُفعّل بعد المراجعة.";
-        e.target.reset();
-      }).catch(function () {
-        msg.style.color = "#b91c1c";
-        msg.textContent = "تعذر الإرسال، تأكد من الاتصال وحاول مجدداً.";
-      });
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "تم النسخ";
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  });
+}
+
+async function uploadAdImage(file) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${Date.now()}-${crypto.randomUUID()}.${ext || "jpg"}`;
+  const res = await fetch(`${SB}/storage/v1/object/ad-images/${path}`, {
+    method: "POST",
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": file.type || "image/jpeg" },
+    body: file
+  });
+  if (!res.ok) throw new Error("فشل رفع الصورة");
+  return `${SB}/storage/v1/object/public/ad-images/${path}`;
+}
+
+document.getElementById("adForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const box = document.getElementById("adResult");
+  box.textContent = "جاري إرسال الحملة...";
+  try {
+    const file = document.getElementById("adFile").files[0];
+    let imageUrl = document.getElementById("adImage").value.trim() || null;
+    if (file) imageUrl = await uploadAdImage(file);
+
+    const statsToken = crypto.randomUUID();
+    const maxRaw = document.getElementById("adMaxImp").value.trim();
+    const endsRaw = document.getElementById("adEndsAt").value;
+    const payload = {
+      title: document.getElementById("adTitle").value.trim(),
+      image_url: imageUrl,
+      target_url: document.getElementById("adTarget").value.trim(),
+      is_active: false,
+      max_impressions: maxRaw ? Number(maxRaw) : null,
+      ends_at: endsRaw ? new Date(endsRaw).toISOString() : null,
+      stats_token: statsToken
+    };
+
+    const res = await fetch(`${SB}/rest/v1/ads`, {
+      method: "POST",
+      headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(payload)
     });
+    if (!res.ok) throw new Error("تعذر حفظ الحملة");
 
-    document.getElementById("pub-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var msg = document.getElementById("pub-msg");
-      msg.textContent = "جاري التسجيل...";
-      fetch(baseUrl + "/rest/v1/publishers", {
-        method: "POST",
-        headers: { apikey: apiKey, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({
-          name: document.getElementById("pub-name").value.trim(),
-          site_or_channel: document.getElementById("pub-site").value.trim(),
-          payout_info: document.getElementById("pub-payout").value.trim()
-        })
-      }).then(function (r) {
-        if (!r.ok) throw new Error();
-        msg.style.color = "#15803d";
-        msg.textContent = "تم تسجيلك كناشر بنجاح.";
-        e.target.reset();
-      }).catch(function () {
-        msg.style.color = "#b91c1c";
-        msg.textContent = "تعذر التسجيل، تأكد من الاتصال وحاول مجدداً.";
-      });
+    const statsUrl = `${SITE}/stats.html?token=${statsToken}`;
+    box.innerHTML = `<div class="note">تم إرسال الحملة للمراجعة بنجاح. رابط متابعة إحصائياتها:<br><a href="${statsUrl}">${statsUrl}</a></div>`;
+    e.target.reset();
+  } catch (err) {
+    box.textContent = err.message || "حدث خطأ غير متوقع";
+  }
+};
+
+document.getElementById("pubForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const box = document.getElementById("pubResult");
+  box.textContent = "جاري التسجيل...";
+  try {
+    const pubId = crypto.randomUUID();
+    const statsToken = crypto.randomUUID();
+    const res = await fetch(`${SB}/rest/v1/publishers`, {
+      method: "POST",
+      headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({
+        id: pubId,
+        name: document.getElementById("pubName").value.trim(),
+        site_or_channel: document.getElementById("pubSite").value.trim(),
+        payout_info: document.getElementById("pubPayout").value.trim(),
+        stats_token: statsToken
+      })
     });
-  </script>
+    if (!res.ok) throw new Error("تعذر تسجيل الناشر");
+
+    const snippet = `<div id="syria-ad-slot" data-pub="${pubId}"></div>\n<script src="${SITE}/ad.js"><\/script>`;
+    const statsUrl = `${SITE}/stats.html?token=${statsToken}`;
+    box.innerHTML = `<div class="note">تم تسجيلك بنجاح. رابط متابعة أرباحك وإحصائياتك: <a href="${statsUrl}">${statsUrl}</a></div><pre id="pubCode"></pre><button type="button" class="copy" id="copyPubCode">نسخ كود التضمين</button>`;
+    document.getElementById("pubCode").textContent = snippet;
+    document.getElementById("copyPubCode").onclick = function () { copyText(snippet, this); };
+    e.target.reset();
+  } catch (err) {
+    box.textContent = err.message || "حدث خطأ غير متوقع";
+  }
+};
+</script>
 </body>
 </html>

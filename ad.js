@@ -37,6 +37,10 @@
     return x.indexOf("https:") === 0 || x.indexOf("http:") === 0 ? x : "";
   }
 
+  function isVideo(u) {
+    return /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(u || "");
+  }
+
   function validUuid(v) {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v || "");
   }
@@ -77,7 +81,22 @@
         cap.textContent = ad.title || "إعلان";
 
         var src = su(ad.image_url);
-        if (src) {
+        if (src && isVideo(src)) {
+          var vid = document.createElement("video");
+          vid.src = src;
+          vid.muted = true;
+          vid.defaultMuted = true;
+          vid.autoplay = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          vid.preload = "metadata";
+          vid.style.cssText = "display:block;width:100%;max-height:" + maxH + ";object-fit:cover;border:0;background:#000;";
+          vid.onerror = function () {
+            vid.remove();
+            cap.style.padding = "14px 16px";
+          };
+          a.appendChild(vid);
+        } else if (src) {
           var img = document.createElement("img");
           img.src = src;
           img.alt = ad.title || "إعلان";

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>جاري التحويل...</title>
+</head>
+<body style="font-family:Tahoma,Arial,sans-serif;text-align:center;padding:32px;background:#f1f5f9;color:#0f172a">
+  <p id="msg">جاري تحويلك إلى رابط الإعلان...</p>
+<script>
+(async function () {
+  var SB = "https://" + ["alsmiiyvuehualylqhiv", "supabase", "co"].join(".");
+  var KEY = "sb_publishable_2uIX2OnS8un90DlhFoPVTQ_7qgKYpI8";
+  var q = new URLSearchParams(location.search);
+  var adId = (q.get("ad") || "").trim();
+  var pubId = (q.get("pub") || "").trim();
+  var re = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!re.test(adId)) {
+    document.getElementById("msg").textContent = "رابط الإعلان غير صالح.";
+    return;
+  }
+  var pid = re.test(pubId) ? pubId : null;
+
+  function rec(t) {
+    return fetch(SB + "/rest/v1/rpc/record_ad_event", {
+      method: "POST",
+      headers: { apikey: KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ ad_id: adId, event_type: t, pub_id: pid }),
+      keepalive: true
+    }).catch(function () {});
+  }
+
+  try {
+    var r = await fetch(SB + "/rest/v1/ads?select=target_url&id=eq." + adId + "&is_active=eq.true&limit=1", {
+      headers: { apikey: KEY }
+    });
+    var rows = await r.json();
+    var target = rows && rows[0] && typeof rows[0].target_url === "string" ? rows[0].target_url.trim() : "";
+    await Promise.all([rec("impression"), rec("click")]);
+    if (target.indexOf("https:") === 0 || target.indexOf("http:") === 0) {
+      location.replace(target);
+    } else {
+      document.getElementById("msg").textContent = "هذا الإعلان غير مفعّل حالياً.";
+    }
+  } catch (e) {
+    document.getElementById("msg").textContent = "تعذر الاتصال بالخادم.";
+  }
+})();
+</script>
+</body>
+</html>
